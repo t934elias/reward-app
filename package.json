@@ -1,0 +1,51 @@
+module.exports = (sequelize, DataTypes) => {
+
+    const RewardSubType = sequelize.define(
+        'RewardSubType',
+        {
+            id: {
+                type: DataTypes.INTEGER,
+                autoIncrement: true,
+                primaryKey: true,
+            },
+            title: {
+                type: DataTypes.STRING,
+                allowNull: false,
+            },
+            typeId: {
+                type: DataTypes.INTEGER,
+                references: {
+                    model: 'RewardType',
+                    key: 'id',
+                },
+            },
+            updatedBy: {
+                type: DataTypes.INTEGER,
+                references: {
+                    model: 'User',
+                    key: 'id',
+                },
+            }
+        },
+        {
+            tableName: "rewardSubType",
+            timestamps: true,
+            createdAt: false,
+            updatedAt: true,
+        }
+    );
+
+    RewardSubType.associate = (models) => {
+        RewardSubType.hasMany(models.Reward, {
+            foreignKey: "subTypeId"
+        });
+        RewardSubType.belongsTo(models.RewardType, {
+            foreignKey: 'typeId',
+            as: 'type' // Ensure this alias matches your expectations
+        });
+        RewardSubType.belongsTo(models.User, { foreignKey: 'updatedBy' });
+    };
+
+    return RewardSubType;
+};
+
